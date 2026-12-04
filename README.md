@@ -1,4 +1,3 @@
-<img width="858" height="289" alt="image" src="https://github.com/user-attachments/assets/4f82106f-1d12-4759-9022-be8b37fa0a6b" /><!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
