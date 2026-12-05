@@ -577,6 +577,38 @@
     </div>
   </div>
 
+<!-- 🙋 내 정보 / 내가 쓴 글 모달 (모바일: 전체 화면) -->
+  <div id="mypage-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-stretch sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full h-[100dvh] sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:rounded-2xl shadow-xl flex flex-col overflow-hidden">
+      <div class="flex items-center gap-2 px-2 sm:px-4 py-2 border-b border-slate-200 safe-top shrink-0">
+        <button onclick="closeMyPage()" class="w-10 h-10 flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 text-xl" aria-label="닫기">←</button>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex-1">내 정보</h3>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto safe-bottom p-4 space-y-5 bg-slate-50">
+        <section class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p id="my-realname" class="text-xl font-bold text-slate-900">-</p>
+          <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+            <div class="flex justify-between gap-2 col-span-2"><dt class="text-slate-500">아이디</dt><dd id="my-username" class="font-semibold text-slate-900">-</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-500">학번</dt><dd id="my-studentid" class="font-semibold text-slate-900">-</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-500">학과</dt><dd id="my-department" class="font-semibold text-slate-900 text-right">-</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-500">성별</dt><dd id="my-gender" class="font-semibold text-slate-900">-</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-slate-500">나이</dt><dd id="my-age" class="font-semibold text-slate-900">-</dd></div>
+          </dl>
+          <div class="flex gap-2 mt-4">
+            <button type="button" onclick="myPageToPassword()" class="flex-1 border py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">비밀번호 변경</button>
+            <button type="button" onclick="logout()" class="flex-1 border py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">로그아웃</button>
+          </div>
+        </section>
+
+        <section>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">내가 쓴 글 <span id="my-posts-count" class="text-slate-400 font-medium"></span></h4>
+          <div id="my-posts-container" class="space-y-4"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <!-- 1대1 채팅 사전 안내 동의 모달 -->
   <div id="chat-notice-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center sm:p-4">
     <div class="sheet bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full sm:max-w-sm p-6 text-center relative space-y-4">
@@ -805,7 +837,7 @@
           <div class="px-4 py-2 text-xs font-bold text-slate-700 border-b border-slate-100">
             👤 ${escapeHtml(currentUser.realname || currentUser.username)}님
           </div>
-          <button onclick="openProfileModal(); toggleHamburgerMenu();" class="w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-slate-50 transition">프로필 설정</button>
+          <button onclick="openMyPage(); toggleHamburgerMenu();" class="w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-slate-50 transition">내 정보</button>
           <button onclick="logout(); toggleHamburgerMenu();" class="w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-slate-50 transition">로그아웃</button>
           <button onclick="openChatListModal(); toggleHamburgerMenu();" class="w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-slate-50 transition flex items-center justify-between border-t border-slate-100">
             <span>💬 채팅 목록</span>
@@ -1114,6 +1146,76 @@
       alert('비밀번호가 변경되었습니다.');
     }
 
+    // 🙋 내 정보 + 내가 쓴 글 (구인 중 / 구인 완료 상태 변경)
+    function openMyPage() {
+      if (!currentUser) return openAuthModal('login');
+      document.getElementById('my-realname').textContent = currentUser.realname || currentUser.username;
+      document.getElementById('my-username').textContent = currentUser.username || '-';
+      document.getElementById('my-studentid').textContent = formatStudentId(currentUser.student_id, '-');
+      document.getElementById('my-department').textContent = currentUser.department || '-';
+      document.getElementById('my-age').textContent = currentUser.age ? `${currentUser.age}세` : '-';
+      document.getElementById('my-gender').textContent = genderLabel(currentUser.gender, '-');
+      document.getElementById('mypage-modal').classList.remove('hidden');
+      loadMyPosts();
+    }
+
+    function closeMyPage() {
+      document.getElementById('mypage-modal').classList.add('hidden');
+    }
+
+    function myPageToPassword() {
+      closeMyPage();
+      openProfileModal();
+    }
+
+    async function loadMyPosts() {
+      const box = document.getElementById('my-posts-container');
+      box.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm">불러오는 중...</div>';
+      const { data: posts, error } = await supabaseClient.from('posts').select('*')
+        .eq('user_id', currentUser.username).order('created_at', { ascending: false });
+
+      if (error) {
+        box.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">글 목록을 불러오지 못했습니다.<br>${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      document.getElementById('my-posts-count').textContent = posts && posts.length ? `(${posts.length})` : '';
+      if (!posts || !posts.length) {
+        box.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 text-center py-10 text-sm text-slate-500">아직 작성한 글이 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = '';
+      posts.forEach(post => {
+        const done = !!post.is_matched;
+        const toggle = `
+          <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mt-auto" role="group" aria-label="구인 상태">
+            <button type="button" data-status="open" class="h-9 rounded-md text-sm font-bold transition ${!done ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}">구인 중</button>
+            <button type="button" data-status="done" class="h-9 rounded-md text-sm font-bold transition ${done ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}">구인 완료</button>
+          </div>`;
+        const item = buildPostCard(post, currentUser, toggle);
+        item.querySelectorAll('[data-status]').forEach(b =>
+          b.addEventListener('click', () => setPostStatus(post.id, b.dataset.status === 'done', done)));
+        box.appendChild(item);
+      });
+    }
+
+    async function setPostStatus(postId, toDone, currentlyDone) {
+      if (toDone === currentlyDone) return;
+      if (postId === undefined || postId === null) return alert('게시글 ID를 찾을 수 없습니다.');
+      const msg = toDone
+        ? '"구인 완료"로 바꿀까요?\n전체 글 목록에서 이 글의 "1:1 채팅하기" 버튼이 "구인 완료"로 바뀝니다.'
+        : '"구인 중"으로 다시 바꿀까요?\n다른 사람이 다시 1:1 채팅을 걸 수 있게 됩니다.';
+      if (!confirm(msg)) return;
+
+      const { data, error } = await supabaseClient.from('posts')
+        .update({ is_matched: toDone })
+        .eq('id', postId).eq('user_id', currentUser.username).select();
+      if (error || !data || !data.length) {
+        return alert('상태 변경에 실패했습니다: ' + (error ? error.message : '권한이 없어 변경되지 않았습니다.'));
+      }
+      loadMyPosts();
+      fetchPosts();
+    }
+
     function logout() {
       localStorage.removeItem('sch_roommate_user');
       if (notificationInterval) clearInterval(notificationInterval);
@@ -1123,6 +1225,7 @@
       const navBadge = document.getElementById('nav-unread-badge');
       if (navBadge) navBadge.classList.add('hidden');
       renderAuthButtons();
+      closeMyPage();
       alert('로그아웃 되었습니다.');
     }
 
@@ -1297,6 +1400,17 @@
       if (!shown.length) container.innerHTML = emptyState('🔍', '조건에 맞는 게시글이 없습니다.', '필터를 바꿔보세요.');
       shown.forEach(post => {
         const author = authorDict[post.user_id] || {};
+        const card = buildPostCard(post, author, post.is_matched
+          ? `<button type="button" disabled class="h-11 w-full text-sm mt-auto rounded-lg font-bold bg-slate-200 text-slate-500 cursor-not-allowed">✅ 구인 완료</button>`
+          : `<button type="button" data-chat-btn class="btn-primary h-11 w-full text-sm mt-auto">💬 1:1 채팅하기</button>`);
+        const chatBtn = card.querySelector('[data-chat-btn]');
+        if (chatBtn) chatBtn.addEventListener('click', () => requestStartChat(post.user_id));
+        container.appendChild(card);
+      });
+    }
+
+    // 게시글 카드 (전체글 목록·내가 쓴 글 목록 공용). footerHtml: 카드 맨 아래 버튼 영역
+    function buildPostCard(post, author, footerHtml) {
         const studentId = post.student_id || author.student_id;
         const department = post.department || author.department;
         const studentIdLabel = formatStudentId(studentId);
@@ -1333,13 +1447,10 @@
             <p class="text-[15px] leading-relaxed whitespace-pre-line text-slate-800">${escapeHtml(post.description)}</p>
           </div>` : ''}
 
-          <button type="button" data-chat-btn class="btn-primary h-11 w-full text-sm mt-auto">
-            💬 1:1 채팅하기
-          </button>
+          ${footerHtml}
         `;
-        card.querySelector('[data-chat-btn]').addEventListener('click', () => requestStartChat(post.user_id));
-        container.appendChild(card);
-      });
+        if (post.is_matched) card.classList.add('opacity-75');
+        return card;
     }
 
     function infoRow(label, value, warn) {
@@ -1557,12 +1668,12 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function navGoMy() {
-      if (currentUser) openProfileModal();
+      if (currentUser) openMyPage();
       else openAuthModal('login');
     }
 
     // 팝업이 열려 있는 동안 뒤 화면이 스크롤되지 않도록 고정
-    const MODAL_IDS = ['auth-modal', 'profile-modal', 'chat-list-modal', 'chat-notice-modal', 'chat-modal', 'terms-modal'];
+    const MODAL_IDS = ['auth-modal', 'profile-modal', 'chat-list-modal', 'chat-notice-modal', 'chat-modal', 'terms-modal', 'mypage-modal'];
     const syncScrollLock = () => {
       const anyOpen = MODAL_IDS.some(id => !document.getElementById(id).classList.contains('hidden'));
       document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -1590,7 +1701,7 @@
       const open = id => !document.getElementById(id).classList.contains('hidden');
       let tab = pageTab;
       if (['chat-list-modal', 'chat-notice-modal', 'chat-modal'].some(open)) tab = 'chat';
-      else if (['auth-modal', 'profile-modal'].some(open)) tab = 'my';
+      else if (['auth-modal', 'profile-modal', 'mypage-modal'].some(open)) tab = 'my';
       else if (open('post-form')) tab = 'write';
       document.querySelectorAll('#bottom-nav [data-tab]').forEach(b => {
         if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
