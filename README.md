@@ -47,7 +47,7 @@
 ## 🚀 02. 시작 가이드
 
 ### 요구 사항
-별도의 빌드 과정이 없는 단일 HTML 파일 프로젝트입니다. 아래만 준비되어 있으면 됩니다.
+별도의 빌드 과정이 없는 단일 HTML 파일 프로젝트입니다.
 * 최신 버전의 웹 브라우저 (Chrome, Safari, Edge 등)
 * Supabase 프로젝트 (무료 플랜 가능)
 * Kakao Developers JavaScript 키 (지도 표시용)
