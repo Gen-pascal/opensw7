@@ -54,4 +54,129 @@
 * *(선택)* 로컬 서버 실행용 Node.js 18+ 또는 Python 3.8+
 
 ### 설치 및 실행
+```bash
+# 1. 저장소 clone
+$ git clone [https://github.com/gen-pascal/opensw7.git](https://github.com/gen-pascal/opensw7.git)
+$ cd opensw7
+# 2. 로컬 서버로 실행 (택1)
+$ python3 -m http.server 5500
+# 또는
+$ npx serve
+```
+브라우저에서 http://localhost:5500으로 접속합니다.
+### 환경 설정
+`index.html` 안의 아래 값을 본인의 키로 교체해주세요.
 
+| 위치 | 값 | 설명 |
+| :--- | :--- | :--- |
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` | Supabase 프로젝트 URL |
+| `SUPABASE_KEY` | `<anon public key>` | Supabase anon 키 |
+| `카카오맵 appkey` | `<JavaScript 키>` | Kakao Developers에서 발급, 사용할 웹 도메인 등록 필수 |
+
+### Supabase 테이블 구성
+Supabase SQL Editor에서 아래를 실행해 테이블을 준비합니다. *(컬럼 타입은 예시이며 프로젝트에 맞게 조정하세요)*
+
+```sql
+-- 회원
+create table users (
+  username text primary key,
+  password text not null,
+  realname text,
+  age int,
+  gender text,          -- 'male' | 'female'
+  student_id text,      -- 입학년도 두 자리 (예: 26)
+  department text
+);
+
+-- 룸메이트 구인글
+create table posts (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  dormitory text,
+  user_id text references users(username),
+  realname text,
+  age int,
+  gender text,
+  is_smoker boolean,
+  snoring boolean,
+  teeth_grinding boolean,
+  sleep_talking boolean,
+  penalty_details text,
+  bed_preference text,  -- 'up' | 'down' | 'any'
+  sleep_time text,
+  wake_time text,
+  description text,
+  is_matched boolean default false -- false: 구인 중 / true: 구인 완료
+);
+
+-- 1:1 채팅 메시지
+create table messages (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  sender_username text,
+  receiver_username text,
+  content text,
+  is_read boolean default false
+);
+```
+
+<br />
+
+## 🛠 03. 기술 스택
+
+| 구분 | 기술 |
+| :--- | :--- |
+| **Frontend** | <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" /> <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" /> <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" /> |
+| **Backend / DB** | <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" /> <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" /> |
+| **External API** | <img src="https://img.shields.io/badge/Kakao_Map_API-FFCD00?style=for-the-badge&logo=kakao&logoColor=black" /> |
+| **Font** | <img src="https://img.shields.io/badge/Pretendard-111827?style=for-the-badge&logoColor=white" /> |
+| **Communication** | <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" /> |
+
+<br />
+
+## 📱 04. 화면 구성
+
+| 화면 | 설명 | 화면 | 설명 |
+| :--- | :--- | :--- | :--- |
+| **기숙사 지도** | 지도에서 기숙사를 선택 | **구인글 목록** | 선택한 기숙사의 구인글 확인 |
+| **글 작성** | 생활 습관과 희망 사항을 입력 | **필터** | 흡연·수면 습관·취침/기상 시간 |
+| **1:1 채팅** | 상대방과 실시간으로 대화 | **내 정보 / 내가 쓴 글** | 내 정보 확인, 구인 중/구인 완료 전환 |
+
+<br />
+
+## ✨ 05. 주요 기능
+
+- **📍 기숙사 지도 선택**
+  - 카카오맵 위에 6개 기숙사(학성사 1·2·3, 향설생활관 1·2·3관)가 표시되고, 선택 시 해당 기숙사의 글만 볼 수 있습니다.
+  - 기숙사별 입사 가능 성별이 정해져 있어, 본인 성별에 맞는 기숙사에만 글을 쓸 수 있습니다.
+- **📝 룸메이트 구인글**
+  - 흡연 여부·침대 층 선호·취침/기상 시간·코골이/이갈이/잠꼬대·벌점 내역·추가 희망 사항을 작성합니다.
+  - 카드에는 작성자의 학번·학과만 노출되어 익명성을 유지합니다.
+- **🔎 필터·정렬**
+  - 흡연, 코골이, 이갈이, 잠꼬대, 침대 층, 취침·기상 시간 범위로 원하는 조건만 골라볼 수 있습니다.
+  - 최신순/오래된순 정렬을 지원합니다.
+- **💬 1:1 채팅**
+  - 글에서 바로 채팅을 시작하며, 시작 전 프로필 공개 안내에 동의해야 합니다.
+  - 읽지 않은 메시지 알림 배지, 읽음 표시, 날짜 구분선을 제공합니다.
+- **🙋 내 정보 / 내가 쓴 글**
+  - 아이디, 학번, 학과, 성별, 나이를 확인하고 비밀번호를 변경할 수 있습니다.
+  - 내가 쓴 글을 전체 글 목록과 같은 카드 모양으로 보고, 구인 중/구인 완료 상태를 바꿀 수 있습니다.
+  - 구인 완료로 바꾼 글은 전체 글 목록에서 채팅 버튼이 "구인 완료"로 비활성화됩니다.
+- **📱 모바일 최적화**
+  - 하단 탭(지도/전체글/글쓰기/채팅/내 정보)으로 앱처럼 사용할 수 있습니다.
+
+<br />
+
+## 🏗 06. 아키텍처
+
+- 별도 서버 없이 브라우저가 `supabase-js`로 Supabase와 직접 통신합니다.
+- 채팅은 2초 간격 폴링으로 새 메시지를 가져옵니다.
+- 로그인 정보는 브라우저 `localStorage`에 보관됩니다.
+
+<br />
+
+## 📬 07. 기타
+
+**SOONPICK!** 에 대한 문의, 버그 제보, 협업·제안은 아래 대표 개발자 메일로 연락 주시면 확인 후 답변드리겠습니다.
+
+- **📧 Email:** `kotaeyoung07@naver.com`
