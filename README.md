@@ -38,9 +38,9 @@
 | 프로필 | 이름 | 소속 | 역할 | GitHub |
 | :---: | :---: | :---: | :--- | :---: |
 | <img src="https://github.com/user-attachments/assets/740629a4-5725-4561-99af-1dcd760c109f" width="120" height="150" alt="고태영" /> | **고태영** | 순천향대학교<br />메타버스&게임학과 | • 서비스 총괄 기획<br />• Supabase 기반 백엔드/웹 개발 | [@bonobono-kty](https://github.com/bonobono-kty) |
-| <img src="https://github.com/user-attachments/assets/2f2730f2-77bd-44e4-ba90-7fd7441b1904" width="120" height="150" alt="김지환" /> | **김지환** | 순천향대학교<br />메타버스&게임학과 | • 서비스 방향성 및 개요 정립<br />• 프로젝트 기획서 작성 | `@GitHub_ID` |
+| <img src="https://github.com/user-attachments/assets/2f2730f2-77bd-44e4-ba90-7fd7441b1904" width="120" height="150" alt="김지환" /> | **김지환** | 순천향대학교<br />메타버스&게임학과 | • 서비스 방향성 및 개요 정립<br />• 프로젝트 기획서 작성 | [@Kjh-0411](https://github.com/Kjh-0411) |
 | <img src="https://github.com/user-attachments/assets/770abdbf-a5c7-48ec-863d-55e9b7da295a" width="120" height="150" alt="서승빈" /> | **서승빈** | 순천향대학교<br />메타버스&게임학과 | • GitHub 기반 코드 형상 관리<br />• Kakao Map API 기능 구축 | [@gen-pascal](https://github.com/gen-pascal) |
-| <img src="https://github.com/user-attachments/assets/a8668f17-54f9-4e93-bd9a-bfd8330baeff" width="120" height="150" alt="허철" /> | **허철** | 순천향대학교<br />메타버스&게임학과 | • 사용자 중심 UI/UX 설계<br />• 핵심 기능 구체화 및 검증 | `@GitHub_ID` |
+| <img src="https://github.com/user-attachments/assets/a8668f17-54f9-4e93-bd9a-bfd8330baeff" width="120" height="150" alt="허철" /> | **허철** | 순천향대학교<br />메타버스&게임학과 | • 사용자 중심 UI/UX 설계<br />• 핵심 기능 구체화 및 검증 | [@ferricvii](https://github.com/ferricvii) |
 
 <br />
 
@@ -136,11 +136,24 @@ create table messages (
 
 ## 📱 04. 화면 구성
 
-| 화면 | 설명 | 화면 | 설명 |
-| :--- | :--- | :--- | :--- |
-| **기숙사 지도** | 지도에서 기숙사를 선택 | **구인글 목록** | 선택한 기숙사의 구인글 확인 |
-| **글 작성** | 생활 습관과 희망 사항을 입력 | **필터** | 흡연·수면 습관·취침/기상 시간 |
-| **1:1 채팅** | 상대방과 실시간으로 대화 | **내 정보 / 내가 쓴 글** | 내 정보 확인, 구인 중/구인 완료 전환 |
+| 기숙사 지도 | 구인글 목록 |
+| :---: | :---: |
+| <img alt="image" src="https://github.com/user-attachments/assets/8519f4ed-28b1-4100-9be0-1ebbcfdd1d5e" width="260" /> | <img alt="image" src="https://github.com/user-attachments/assets/62a712de-5b09-4142-b4ea-0b7c3589198f" width="260" /> |
+| 지도에서 기숙사를 선택 | 선택한 기숙사의 구인글 확인 |
+
+<br />
+
+| 글 작성 | 필터 |
+| :---: | :---: |
+| <img alt="image" src="https://github.com/user-attachments/assets/1228b3de-9e47-42ec-9cb8-7dd2a74b2c96" width="260" /> | <img alt="image" src="https://github.com/user-attachments/assets/d3d9b178-33cd-47f4-b133-2f80ab38826f" width="260" /> |
+| 생활 습관과 희망 사항을 입력 | 흡연·수면 습관·취침/기상 시간 |
+
+<br />
+
+| 1:1 채팅 | 내 정보 · 내가 쓴 글 |
+| :---: | :---: |
+| <img alt="image" src="https://github.com/user-attachments/assets/e056cf93-8403-4990-bea4-2322b9e1e628" width="260" /> | <img alt="image" src="https://github.com/user-attachments/assets/50aec34c-1d14-498a-90db-2b9e63789d06" width="260" /> |
+| 상대방과 실시간으로 대화 | 내 정보 확인, 구인 중 / 구인 완료 전환 |
 
 <br />
 
